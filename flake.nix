@@ -1,13 +1,15 @@
 {
   description = "Customized Noctalia plugins";
 
-  outputs = {self, ...}: let
+  outputs = {self, ...} @ args: let
     inputs =
-      (import ./.tack) {}
+      (import ./.tack {
+        overrides = args.tackOverrides or {};
+        flakeInputs = args;
+      })
       // {
-        self = self';
+        self = self // {inherit inputs;};
       };
-    self' = self // {inherit inputs;};
   in
     inputs.flake-parts.lib.mkFlake {inherit inputs;} {
       systems = inputs.nixpkgs.lib.systems.flakeExposed;
