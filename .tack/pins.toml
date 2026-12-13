@@ -12,7 +12,7 @@ group = "core"
 nixpkgs-lib = "nixpkgs"
 
 [inputs.import-tree]
-url = "github:vic/import-tree"
+url = "github:denful/import-tree"
 group = "core"
 
 [inputs.nixpkgs]
