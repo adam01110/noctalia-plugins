@@ -8,6 +8,14 @@ local noctalia = {
   getSetting = function(key) if key == "shell.corner_radius_scale" then return settingScale end end,
   getConfig = function(key) return config[key] end,
   tr = function(key) return key end,
+  -- Fixed-offset zones keep plan-mode expectations deterministic.
+  formatTime = function(format, at, zone)
+    at = at or 1797156600
+    if format == "%s" then return tostring(at) end
+    local offsets = { ["Europe/Paris"] = 3600, ["America/Los_Angeles"] = -8 * 3600 }
+    return os.date("!" .. (format:match("^{:(.*)}$") or format), at + (offsets[zone] or 0))
+  end,
+  timeFormat = function() return "{:%H:%M}" end,
   string = { trim = function(value) return value:match("^%s*(.-)%s*$") end },
   state = {
     get = function(key) if key == "world_clock.zones" then return zones end end,
@@ -35,7 +43,7 @@ local function find(node, kind, predicate)
   return found
 end
 local row = assert(find(lastPanel, "row", function(props) return props.key == "zone-Europe/Paris" end))
-assert(row.props.border == "outline" and row.props.borderWidth == 1, "reorderable zone row needs outline")
+assert(row.props.border == "outline_variant" and row.props.borderWidth == 1, "reorderable zone row needs outline")
 assert(row.props.radius == 6, "default zone radius")
 local add = assert(find(lastPanel, "button", function(props) return props.glyph == "plus" end))
 local input = assert(find(lastPanel, "input", function(props) return props.key:match("^add%-") end))
@@ -58,7 +66,7 @@ for _, case in ipairs({
   onOpen({})
   row = assert(find(lastPanel, "row", function(props) return props.key == "zone-Europe/Paris" end))
   assert(row.props.radius == case.radius, "Custom cards must follow shell radius settings")
-  assert(row.props.border == "outline" and row.props.borderWidth == 1)
+  assert(row.props.border == "outline_variant" and row.props.borderWidth == 1)
 end
 local grip = assert(find(lastPanel, "dragSource", function(props) return props.payload == "Europe/Paris" end))
 assert(grip.props.dragType == "world-clock-zone" and grip.props.liftFromLayout)
@@ -85,4 +93,39 @@ assert(command.op == "remove" and command.zone == "Europe/Paris")
 config.show_add_zone = false
 onOpen({})
 assert(not find(lastPanel, "button", function(props) return props.glyph == "plus" end), "hidden add setting")
-print("World Clock: card outlines, square/scaled/invalid radii, matched input/Add heights and zone commands passed")
+zones = {
+  { id = "Europe/Paris", time = "11:10", offset = "UTC+1" },
+  { id = "America/Los_Angeles", time = "02:10", offset = "UTC-8" },
+}
+onOpen({})
+local plan = assert(find(lastPanel, "button", function(props) return props.glyph == "calendar-time" end))
+assert(plan.props.selected == false and plan.props.onClick == "onPlanToggle")
+onPlanToggle()
+local function zoneTimes(id)
+  local zoneRow = assert(find(lastPanel, "row", function(props) return props.key == "zone-" .. id end))
+  local labels = {}
+  walk(zoneRow, function(node) if node.kind == "label" then labels[#labels + 1] = node end end)
+  return zoneRow, labels[#labels - 1], labels[#labels]
+end
+-- 10:10 UTC rounds up to the 10:30 local slot.
+local paris, parisTime, parisDay = zoneTimes("Europe/Paris")
+assert(parisTime.props.text == "11:30" and parisDay.props.text == "Sun", "planned Paris time")
+assert(paris.props.fill == "primary/0.18" and parisTime.props.color == "primary", "working hours are highlighted")
+local la, laTime = zoneTimes("America/Los_Angeles")
+assert(laTime.props.text == "02:30" and la.props.fill == "surface_container/0.35")
+assert(laTime.props.color == "on_surface_variant", "off-hours times are muted")
+assert(find(lastPanel, "button", function(props) return props.glyph == "chevron-right" end)).props.onClick()
+paris, parisTime, parisDay = zoneTimes("Europe/Paris")
+assert(parisTime.props.text == "11:30" and parisDay.props.text == "Mon", "next day keeps the planned slot")
+assert(find(lastPanel, "slider", function(props) return props.max == 47 end)).props.onChange(40)
+paris, parisTime = zoneTimes("Europe/Paris")
+assert(parisTime.props.text == "21:00" and paris.props.fill == "surface_container/0.35", "slider moves the slot")
+config.highlight_working_hours = false
+onPlanToggle()
+onPlanToggle()
+la, laTime = zoneTimes("America/Los_Angeles")
+assert(laTime.props.color == "primary", "disabled highlighting leaves times unmuted")
+onOpen({})
+paris, parisTime = zoneTimes("Europe/Paris")
+assert(parisTime.props.text == "11:10", "reopening returns to live time")
+print("World Clock: card outlines, square/scaled/invalid radii, matched input/Add heights, zone commands and plan mode passed")

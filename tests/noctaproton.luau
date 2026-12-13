@@ -145,7 +145,7 @@ local function checkTheme(scale, width, color)
     snapshot.signedIn = true
 end
 
-checkTheme(1, 1, "outline")
+checkTheme(1, 1, "outline_variant")
 settings = {
     ["shell.corner_radius_scale"] = 0,
     ["shell.panel.border_width"] = 3,
@@ -161,13 +161,13 @@ settings = {
     ["shell.panel.border_width"] = "invalid",
     ["shell.panel.border_color"] = "",
 }
-checkTheme(1, 1, "outline")
+checkTheme(1, 1, "outline_variant")
 settings = { ["shell.corner_radius_scale"] = -1, ["shell.panel.border_width"] = -1 }
-checkTheme(0, 0, "outline")
+checkTheme(0, 0, "outline_variant")
 settings = { ["shell.corner_radius_scale"] = 10, ["shell.panel.border_width"] = 30 }
-checkTheme(2, 20, "outline")
+checkTheme(2, 20, "outline_variant")
 settings = { ["shell.corner_radius_scale"] = 0 / 0, ["shell.panel.border_width"] = math.huge }
-checkTheme(1, 1, "outline")
+checkTheme(1, 1, "outline_variant")
 button(lastPanel, "x").onClick()
 assert(toggled == "adam0/noctaproton-vpn:panel")
 button(lastPanel, "tabs.connections").onClick()

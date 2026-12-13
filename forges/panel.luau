@@ -37,14 +37,14 @@ local function surface(key)
     local width = math.clamp(finite(noctalia.getSetting("shell.panel.border_width"), 1), 0, 20)
     local color = noctalia.getSetting("shell.panel.border_color")
     if type(color) ~= "string" or color == "" then
-        color = "outline"
+        color = "outline_variant"
     end
     return {
         key = key,
         gap = 6,
         padding = 10,
         radius = 8 * scale,
-        fill = "surface_variant/0.35",
+        fill = "surface_container/0.35",
         border = color,
         borderWidth = borders and width or 0,
     }
@@ -354,7 +354,7 @@ local function activityStat(cached, metric, index)
         width = current and layout.columns[index].width - 16 or nil,
         gap = 3,
         align = "center",
-        fill = (current or selected) and "surface_variant" or "surface",
+        fill = (current or selected) and "surface_container" or "surface",
         radius = 3,
         tooltip = month.date
             .. " · "
@@ -400,7 +400,7 @@ local function activityLabels(cached)
         if i > 1 then
             table.insert(
                 parts,
-                ui.box({ width = 1, height = layout.height, fill = "outline/0.25" })
+                ui.box({ width = 1, height = layout.height, fill = "outline_variant/0.25" })
             )
         end
         table.insert(
@@ -455,7 +455,7 @@ local function contributionSection()
                 ui.box({
                     width = current.width,
                     height = layout.height,
-                    fill = "surface_variant",
+                    fill = "surface_container",
                 }),
             }
         ),

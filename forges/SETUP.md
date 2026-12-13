@@ -1,7 +1,7 @@
 # Forges
 
-Forges is a read-only Tangled/GitHub/GitLab work queue for Noctalia v5.3.0
-(API 34).
+Forges is a read-only Tangled/GitHub/GitLab work queue for Noctalia v5.6.0
+(API 56).
 It adapts Shangshui0302's MIT-licensed [GitHub Kanban](https://github.com/noctalia-dev/community-plugins/tree/63150dc53560297140164083b4d14d4aaaf59bc8/github-kanban)
 0.2.6. The upstream snapshot declares MIT in its manifest and includes no separate
 license file; original author attribution is retained in the manifest and
@@ -169,7 +169,7 @@ Row outlines follow `shell.panel.borders`, `border_width`, and `border_color`.
 Controls use Noctalia's native surfaces and palette. Panel placement uses the
 shell-generated `panel_placement` setting, with floating as the manifest default;
 `position = "auto"` and `open_near_click = true` keep it near the invoking widget.
-Attached placement is selectable, but Noctalia v5.3.0 draws the **outer** outline
+Attached placement is selectable, but Noctalia v5.6.0 draws the **outer** outline
 only for floating panels. The plugin does not draw a counterfeit outer frame.
 
 Infra enables `adam0/forges` and the `adam0/forges:forges` bar widget declaratively.

@@ -1,20 +1,23 @@
 # Compatibility and upstream review
 
-These forks target Noctalia **v5.3.0**, plugin API **34**. All manifests
-require API 34; older shells must use an earlier repository revision.
-API levels are cumulative minimum requirements, not migration versions.
-APIs 29–34 add optional capabilities and require no breaking source migration.
-API 35 and later are not available in the installed v5.3.0 shell.
+These forks target Noctalia **v5.6.0**, plugin API **56**, the newest level
+that release supports. All manifests require API 56; older shells must use an
+earlier repository revision. API levels are cumulative minimum requirements.
+API 43 retired the `surface_variant` and `outline` palette roles; these
+plugins use `surface_container` and `outline_variant` instead (the
+`on_surface_variant` role and the `outline` button variant are unchanged).
+No other level from 35 to 56 requires a source migration.
 
 References:
 
 - [API compatibility table](https://docs.noctalia.dev/noctalia/plugins/development/plugin-api/)
-- [Noctalia v5.3.0](https://github.com/noctalia-dev/noctalia/releases/tag/v5.3.0)
-- [Reviewed community snapshot](https://github.com/noctalia-dev/community-plugins/tree/a5b079de458e68874a3222eeab3345d8d3d28db8)
+- [Noctalia v5.6.0](https://github.com/noctalia-dev/noctalia/releases/tag/v5.6.0)
+- [Reviewed community snapshot](https://github.com/noctalia-dev/community-plugins/tree/a5b98ae3d269b93303673b447b612db85b74cc74)
+- [Reviewed official snapshot](https://github.com/noctalia-dev/official-plugins/tree/4d299c298adda811d188f34f139eb0aa722a4614)
 
 ## Custom plugin
 
-**Albedo Monitor** (`adam0/albedo-monitor`) is an original API-34 plugin inspired
+**Albedo Monitor** (`adam0/albedo-monitor`) is an original API-56 plugin inspired
 by Bloom’s session and usage indicator. It uses an albedo-suite helper and the
 Albedo daemon, not Bloom’s code or Claude Code hooks. The shell owns the outer
 popup outline; the panel defaults to floating placement so that outline is
@@ -27,7 +30,7 @@ scaling.
 
 - **Forges:** adapted Shangshui0302's GitHub Kanban 0.2.6 from
   [`63150dc53560297140164083b4d14d4aaaf59bc8`](https://github.com/noctalia-dev/community-plugins/tree/63150dc53560297140164083b4d14d4aaaf59bc8/github-kanban)
-  as `adam0/forges`, targeting API 34 rather than upstream API 43. Tangled via
+  as `adam0/forges`, targeting API 56 rather than upstream API 43. Tangled via
   `tg` is the startup default, with a session provider switch and shared
   repository/PR/issue lists, plus native monthly activity. GitHub also has a
   paged read/all/unread inbox. Per-provider/resource caches avoid unrelated
@@ -41,30 +44,38 @@ scaling.
   The original MIT notice is retained in `forges/TANGLED-LICENSE`. The Luau adaptation
   preserves Tangled's layout with transparent native graph layers beneath a
   six-column native label/glyph table;
-  it imports neither SVG images nor Svelte/web scaffolding.
+  it imports neither SVG images nor Svelte/web scaffolding. Upstream 0.2.7's
+  dashboard refresh guards target the Following feed, avatars and dashboard
+  cache that Forges does not retain; Forges already discards replies from
+  invalidated accounts through per-provider epochs and identity checks.
 - **Keybind Cheatsheet:** synchronized the upstream 0.3.2 parser and panel,
   including staged parsing and progressive rendering to stay within callback
   CPU budgets, Fcitx5 hotkeys, sequential-binding grouping, modifier labels,
   keyboard names, and fixture files. Retained the local five-column cap.
   Also invalidate cached rows when settings change, so modifier labels update.
+  Synchronized upstream 0.3.5's parser fixes: number-row and keypad keycode
+  binds are named, and Niri shows only the bind it uses for a key bound more
+  than once.
 - **Nix Monitor:** retained the local 2.0 generation/store-only fork. Upstream
   1.3.1's nixpkgs branch polling and update controls are intentionally excluded;
   restoring them would undo the local scope reduction. Upstream entry names
   `nix_monitor.luau` and `nix_monitor_service.luau` map to local `widget.luau`
-  and `service.luau`.
+  and `service.luau`. Upstream 1.3.3 only adds NixOS 26.11 branch options for
+  that excluded polling, so nothing was imported.
 - **Udiskie Manager:** uses the distinct `adam0/udiskie` ID, including its panel
   and service IPC targets. The panel retains local corner-radius scaling and
-  uses native default button surfaces for Settings. API 34 remains the latest
-  released API supported by Noctalia v5.3.0.
+  uses native default button surfaces for Settings. Includes upstream 0.1.2's
+  fix that shows Eject and Power off only for ejectable or detachable drives.
 - **NoctaProton VPN:** forked community 1.0.1 as `adam0/noctaproton-vpn`.
   Custom surfaces scale their radii with `shell.corner_radius_scale`, including
   square corners. Floating placement enables Noctalia’s outer popup outline;
   card outlines use `shell.panel.borders`, `border_width`, and `border_color`.
   Buttons use native surface styling rather than transparent outlined variants.
-  Targets API 34.
+  Already includes upstream 1.0.2's Proton-only WireGuard detection.
 - **World Clock:** imported official 1.2.1 from
   [`e1eac19947d4dbb7adb5a22c1de41ec348c4ca3d`](https://github.com/noctalia-dev/official-plugins/tree/e1eac19947d4dbb7adb5a22c1de41ec348c4ca3d/world_clock)
-  as 1.2.2 targeting API 34. Retains the `noctalia/world_clock` ID and Noctalia
+  as 1.2.2, then synchronized official 1.3.0's plan mode (day/half-hour
+  picker with working-hours highlighting) as 1.3.1. Retains the `noctalia/world_clock` ID and Noctalia
   attribution so existing settings and persisted zones remain compatible.
   Upstream declares MIT in its manifest; that snapshot ships no separate license
   file. Only runtime files and the English translation are imported. Zone cards

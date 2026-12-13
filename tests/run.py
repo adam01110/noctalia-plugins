@@ -19,7 +19,7 @@ for plugin in ("albedo-monitor", "noctaproton-vpn", "forges", "surge"):
         assert settings["gitlab_url"]["default"] == "https://gitlab.com"
         assert any(option["value"] == "gitlab" for option in settings["provider"]["options"])
         assert "glab" in manifest["dependencies"]
-        assert manifest["plugin_api"] == 34, "Forges must remain compatible with API 34"
+        assert manifest["plugin_api"] == 56, "Forges targets plugin API 56 (Noctalia v5.6.0)"
         assert manifest["panel"][0]["height"] == 800, "Forges needs the requested taller workspace"
     panel = manifest["panel"][0]
     assert panel["placement"] == "floating", f"{plugin}: popup must use native floating borders"

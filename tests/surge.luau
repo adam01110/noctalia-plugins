@@ -5,7 +5,7 @@ local pending, command, interval, visible, bar, tooltip, renderedPanel, selected
 local started = 0
 local accepted = true
 local scale = 1
-local borders, borderWidth, borderColor = true, 2, "outline"
+local borders, borderWidth, borderColor = true, 2, "outline_variant"
 local config = { surgePath = "/tmp/space ' ; $/surge", host = "127.0.0.1:1700" }
 local noctalia = {
     getConfig = function(key)
@@ -210,7 +210,7 @@ assert(hasText(renderedPanel, "3.0 KiB/s") and hasText(renderedPanel, "1s left")
 local speedCard = findKey(renderedPanel, "speed-card")
 local downloadCard = findKey(renderedPanel, "download-1-a")
 assert(speedCard.props.radius == 12 and speedCard.props.borderWidth == 2)
-assert(downloadCard.props.fill == "surface_variant/0.58" and downloadCard.props.padding == 12)
+assert(downloadCard.props.fill == "surface_container/0.58" and downloadCard.props.padding == 12)
 local snapshot = state.downloads.speedHistory
 scale = 0
 borders = false

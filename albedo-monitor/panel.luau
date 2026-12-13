@@ -31,7 +31,7 @@ local function panelBorder()
         width = 1 -- Noctalia's default when the setting is unavailable.
     end
     if type(color) ~= "string" or color == "" then
-        color = "outline"
+        color = "outline_variant"
     end
     return { width = enabled == false and 0 or math.clamp(width, 0, 20), color = color }
 end
@@ -50,7 +50,7 @@ local function sessionRow(session, scale, border)
         key = "session-" .. session.id,
         gap = 5,
         padding = 10,
-        fill = "surface_variant/0.58",
+        fill = "surface_container/0.58",
         radius = 10 * scale,
         border = border.color,
         borderWidth = border.width,
@@ -197,7 +197,7 @@ local function accountRow(account, index, stale, scale, border)
         key = "account-" .. tostring(index),
         gap = 8,
         padding = 12,
-        fill = "surface_variant/0.58",
+        fill = "surface_container/0.58",
         radius = 12 * scale,
         border = border.color,
         borderWidth = border.width,
@@ -264,7 +264,7 @@ local function render()
         content[#content + 1] = sessionRow(session, scale, border)
     end
 
-    content[#content + 1] = ui.separator({ color = "outline", opacity = 0.2, spacing = 4 })
+    content[#content + 1] = ui.separator({ color = "outline_variant", opacity = 0.2, spacing = 4 })
     content[#content + 1] = section("Accounts", #accounts)
     if ready and data.accounts_error ~= "" then
         content[#content + 1] = label(data.accounts_error, 12, "tertiary")

@@ -267,7 +267,7 @@ local function render()
         local selected = relevantWindow(account, online)
         local segment = accountSegment(account, index, selected, online, 2 * scale)
         if segment ~= nil then
-            rows[#rows + 1] = ui.box({ width = 1, height = 14, fill = "outline/0.35" })
+            rows[#rows + 1] = ui.box({ width = 1, height = 14, fill = "outline_variant/0.35" })
             rows[#rows + 1] = segment
         end
         tooltip[#tooltip + 1] = accountTooltip(account, online, selected)

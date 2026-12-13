@@ -7,7 +7,7 @@ The compact meter and text sizing match Albedo Monitor.
 ## Setup
 
 Enable `adam0/surge` and add `adam0/surge:status` to a Noctalia bar.
-Requires Noctalia v5.3.0 (API 34), Surge v0.12.2 or later, and `timeout`.
+Requires Noctalia v5.6.0 (API 56), Surge v0.12.2 or later, and `timeout`.
 
 Run Surge with its server enabled on a fixed port, for example
 `surge server --port 1700`. Set the plugin's **Surge server** address to match

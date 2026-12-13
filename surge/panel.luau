@@ -52,7 +52,7 @@ local function panelBorder()
         width = 1
     end
     if type(color) ~= "string" or color == "" then
-        color = "outline"
+        color = "outline_variant"
     end
     return { width = enabled == false and 0 or math.clamp(width, 0, 20), color = color }
 end
@@ -62,7 +62,7 @@ local function card(key, children, scale, border)
         key = key,
         gap = 10,
         padding = 12,
-        fill = "surface_variant/0.58",
+        fill = "surface_container/0.58",
         radius = 12 * scale,
         border = border.color,
         borderWidth = border.width,

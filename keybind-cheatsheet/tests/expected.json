@@ -15,18 +15,19 @@
 		"descriptions": ["Terminal", "Move window", "Close window", "Workspace 1"]
 	},
 	"hypr_lua": {
-		"count": 5,
+		"count": 6,
 		"categories": [
 			"Applications",
 			"Workspaces",
 			"Media",
 			"Volume",
 			"Without Description"
-		]
+		],
+		"keys": ["1", "2"]
 	},
 	"niri": {
 		"count": 5,
-		"descriptions": ["Terminal", "Close window", "Workspace 1"]
+		"descriptions": ["Terminal", "Close window", "Workspace 1", "Browser"]
 	},
 	"fcitx": {
 		"count": 3,

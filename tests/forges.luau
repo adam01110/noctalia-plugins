@@ -55,9 +55,9 @@ local noctalia = {
         return settings["color." .. role]
             or ({
                 surface = "#202124",
-                surface_variant = "#303134",
+                surface_container = "#303134",
                 on_surface = "#e8eaed",
-                outline = "#777777",
+                outline_variant = "#777777",
                 primary = "#a8c7fa",
                 error = "#f28b82",
             })[role]
@@ -1304,7 +1304,9 @@ assert(lastCommand.op == "profile" and lastCommand.provider == "tangled")
 local row = assert(find("column", function(props)
     return props.key == "tangled-repo-alice.test/project"
 end))
-assert(row.props.radius == 8 and row.props.border == "outline" and row.props.borderWidth == 1)
+assert(
+    row.props.radius == 8 and row.props.border == "outline_variant" and row.props.borderWidth == 1
+)
 assert(find("input", function(props)
     return props.placeholder == "Inspect owner/repository" and props.value == ""
 end))
@@ -1526,11 +1528,11 @@ walk(overlay, function(node)
         assert(node.props.fill ~= nil, "Chart boxes must not inherit opaque black fill")
         if node.props.fill == "#00000000" then
             transparentSpacers += 1
-        elseif node.props.fill == "outline/0.25" then
+        elseif node.props.fill == "outline_variant/0.25" then
             assert(node.props.width == 1)
             dividers += 1
         else
-            assert(node.props.fill == "surface_variant" and node.props.width == 152)
+            assert(node.props.fill == "surface_container" and node.props.width == 152)
             highlights += 1
         end
     end

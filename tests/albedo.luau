@@ -15,7 +15,7 @@ local pending, command, lastBar, lastPanel, lastTooltip, selectedPanel
 local started, panelRenders = 0, 0
 local accepted = true
 local settingReads, cornerScale = 0, 0
-local borderSettings = { borders = true, border_width = 1, border_color = "outline" }
+local borderSettings = { borders = true, border_width = 1, border_color = "outline_variant" }
 local borderReads = {}
 local config = { monitorPath = "/tmp/space ' ; $/albedo-monitor" }
 local interval
@@ -400,12 +400,12 @@ for _, case in ipairs({
     for _, node in ipairs(collectNodes(lastPanel, "column")) do
         local key = node.props.key or ""
         if string.sub(key, 1, 8) == "session-" then
-            assert(node.props.radius == 10 * scale and node.props.fill == "surface_variant/0.58")
-            assert(node.props.border == "outline" and node.props.borderWidth == 1)
+            assert(node.props.radius == 10 * scale and node.props.fill == "surface_container/0.58")
+            assert(node.props.border == "outline_variant" and node.props.borderWidth == 1)
             cards = cards + 1
         elseif string.sub(key, 1, 8) == "account-" then
             assert(node.props.radius == 12 * scale and node.props.padding == 12)
-            assert(node.props.border == "outline" and node.props.borderWidth == 1)
+            assert(node.props.border == "outline_variant" and node.props.borderWidth == 1)
             cards = cards + 1
         end
     end
@@ -438,12 +438,16 @@ for _, case in ipairs({
         width = 0,
         color = "secondary",
     },
-    { settings = { border_width = -1 }, width = 0, color = "outline" },
-    { settings = { border_width = 25 }, width = 20, color = "outline" },
-    { settings = { border_width = "invalid", border_color = "" }, width = 1, color = "outline" },
-    { settings = { border_width = math.huge }, width = 1, color = "outline" },
-    { settings = { border_width = 0 / 0 }, width = 1, color = "outline" },
-    { settings = {}, width = 1, color = "outline" },
+    { settings = { border_width = -1 }, width = 0, color = "outline_variant" },
+    { settings = { border_width = 25 }, width = 20, color = "outline_variant" },
+    {
+        settings = { border_width = "invalid", border_color = "" },
+        width = 1,
+        color = "outline_variant",
+    },
+    { settings = { border_width = math.huge }, width = 1, color = "outline_variant" },
+    { settings = { border_width = 0 / 0 }, width = 1, color = "outline_variant" },
+    { settings = {}, width = 1, color = "outline_variant" },
 }) do
     borderSettings = case.settings
     borderReads = {}
@@ -462,7 +466,7 @@ for _, case in ipairs({
         borderReads.borders == 1 and borderReads.border_width == 1 and borderReads.border_color == 1
     )
 end
-borderSettings = { borders = true, border_width = 1, border_color = "outline" }
+borderSettings = { borders = true, border_width = 1, border_color = "outline_variant" }
 
 -- Keep all accounts, but show only one healthy window per account.
 local inventory = sample()

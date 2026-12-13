@@ -2,7 +2,7 @@
 
 Shows working agents and remaining account quota from the local Albedo daemon.
 The panel lists active sessions, subagents, models, workspaces, account limits
-and reset countdowns. It targets Noctalia v5.3.0 (plugin API 34).
+and reset countdowns. It targets Noctalia v5.6.0 (plugin API 56).
 
 ## Setup
 

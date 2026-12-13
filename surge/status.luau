@@ -42,7 +42,7 @@ local function render()
             color = "primary",
             fontWeight = "semibold",
         }),
-        ui.box({ width = 1, height = 14, fill = "outline/0.35" }),
+        ui.box({ width = 1, height = 14, fill = "outline_variant/0.35" }),
     }
     -- Match Albedo Monitor's 26×4 meter, typography, and spacing.
     if known then

@@ -34,7 +34,7 @@ local signinUserDraft = ""
 
 local scale = 1
 local borderWidth = 1
-local borderColor = "outline"
+local borderColor = "outline_variant"
 
 local function updateTheme()
     scale = noctalia.getSetting("shell.corner_radius_scale")
@@ -54,7 +54,7 @@ local function updateTheme()
         or math.clamp(borderWidth, 0, 20)
     borderColor = noctalia.getSetting("shell.panel.border_color")
     if type(borderColor) ~= "string" or borderColor == "" then
-        borderColor = "outline"
+        borderColor = "outline_variant"
     end
 end
 
@@ -193,7 +193,7 @@ local function renderConnectionsTab()
                     radius = 8 * scale,
                     border = borderColor,
                     borderWidth = borderWidth,
-                    fill = isCurrentCountry and "primary/0.12" or "surface_variant/0.3",
+                    fill = isCurrentCountry and "primary/0.12" or "surface_container/0.3",
                 }, {
                     ui.label({
                         text = code,
@@ -276,7 +276,7 @@ local function renderProtectionTab()
             radius = 8 * scale,
             border = borderColor,
             borderWidth = borderWidth,
-            fill = "surface_variant/0.45",
+            fill = "surface_container/0.45",
             gap = 6,
             align = "stretch",
         }, {
@@ -321,7 +321,7 @@ local function renderProtectionTab()
             radius = 8 * scale,
             border = borderColor,
             borderWidth = borderWidth,
-            fill = "surface_variant/0.45",
+            fill = "surface_container/0.45",
             gap = 8,
             align = "stretch",
         }, {
@@ -444,7 +444,7 @@ local function renderProtectionTab()
             radius = 8 * scale,
             border = borderColor,
             borderWidth = borderWidth,
-            fill = "surface_variant/0.45",
+            fill = "surface_container/0.45",
             gap = 6,
             align = "stretch",
         }, portChildren)
@@ -518,7 +518,7 @@ local function renderProtectionTab()
                     radius = 6 * scale,
                     border = borderColor,
                     borderWidth = borderWidth,
-                    fill = "surface_variant/0.3",
+                    fill = "surface_container/0.3",
                 }, {
                     ui.glyph({ name = "app-window", size = 14, color = "on_surface_variant" }),
                     ui.label({ text = appName, fontSize = 11, flexGrow = 1, maxLines = 1 }),
@@ -599,7 +599,7 @@ local function renderProtectionTab()
             radius = 8 * scale,
             border = borderColor,
             borderWidth = borderWidth,
-            fill = "surface_variant/0.45",
+            fill = "surface_container/0.45",
             gap = 6,
             align = "stretch",
         }, splitChildren)
@@ -629,7 +629,7 @@ local function renderAccountTab()
             radius = 10 * scale,
             border = borderColor,
             borderWidth = borderWidth,
-            fill = "surface_variant/0.45",
+            fill = "surface_container/0.45",
             gap = 8,
             align = "stretch",
         }, {
@@ -668,7 +668,7 @@ local function renderAccountTab()
                 radius = 10 * scale,
                 border = borderColor,
                 borderWidth = borderWidth,
-                fill = "surface_variant/0.35",
+                fill = "surface_container/0.35",
             }, {
                 ui.label({
                     text = "Sign in to Proton VPN",
@@ -869,7 +869,7 @@ render = function()
         radius = 12 * scale,
         border = borderColor,
         borderWidth = borderWidth,
-        fill = connected and "primary/0.12" or "surface_variant/0.4",
+        fill = connected and "primary/0.12" or "surface_container/0.4",
         gap = 8,
         align = "stretch",
     }, connCardChildren)

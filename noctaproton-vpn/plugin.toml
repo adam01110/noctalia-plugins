@@ -1,7 +1,7 @@
 id = "adam0/noctaproton-vpn"
 name = "NoctaProton VPN"
-version = "1.0.3"
-plugin_api = 34
+version = "1.0.4"
+plugin_api = 56
 author = "RiverSyx"
 license = "GPL-3.0"
 icon = "shield-lock"
