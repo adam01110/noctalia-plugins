@@ -86,6 +86,8 @@ local function normalizeWindow(window)
     then
         remaining = nil
     end
+    -- The helper reports the share left; the widget shows the share used.
+    local used = remaining ~= nil and 100 - remaining or nil
 
     local resetsAtEpoch = window.resets_at_epoch
     if
@@ -110,7 +112,7 @@ local function normalizeWindow(window)
 
     return {
         label = text(window.label, "Limit"),
-        remaining_percent = remaining,
+        used_percent = used,
         resets_at = text(window.resets_at),
         resets_at_epoch = resetsAtEpoch,
         observed_at = text(window.observed_at),

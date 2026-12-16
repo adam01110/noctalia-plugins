@@ -97,7 +97,7 @@ local function resetCountdown(epoch)
 end
 
 local function windowRow(window, stale, radius)
-    local remaining = window.remaining_percent
+    local used = window.used_percent
     local measured = window.status == ""
         or window.status == "ok"
         or window.status == "warning"
@@ -109,16 +109,15 @@ local function windowRow(window, stale, radius)
     local color = "primary"
     if old then
         color = "on_surface_variant"
-    elseif remaining ~= nil and remaining <= 10 then
+    elseif used ~= nil and used >= 90 then
         color = "error"
     end
 
-    local value = remaining ~= nil and (tostring(math.floor(remaining)) .. "% remaining")
-        or "Unknown"
+    local value = used ~= nil and (tostring(math.floor(used)) .. "% used") or "Unknown"
     if not measured then
         value = "Unavailable"
-    elseif old and remaining ~= nil then
-        value = "Last known " .. tostring(math.floor(remaining)) .. "% · stale"
+    elseif old and used ~= nil then
+        value = "Last known " .. tostring(math.floor(used)) .. "% · stale"
     end
 
     local rows = {
@@ -128,9 +127,9 @@ local function windowRow(window, stale, radius)
         }),
     }
 
-    if remaining ~= nil and not old then
+    if used ~= nil and not old then
         rows[#rows + 1] = ui.progress({
-            progress = remaining / 100,
+            progress = used / 100,
             fill = color,
             track = "on_surface/0.10",
             height = 4,

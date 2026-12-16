@@ -22,10 +22,10 @@ local function activityText(online, reliable, working)
     return "offline"
 end
 
-local function quotaColor(remaining)
-    if remaining <= 10 then
+local function quotaColor(used)
+    if used >= 90 then
         return "error"
-    elseif remaining <= 30 then
+    elseif used >= 70 then
         return "tertiary"
     end
 
@@ -46,8 +46,8 @@ local function windowValue(account, window, online)
         return "Unavailable", false
     end
 
-    local remaining = window.remaining_percent
-    if remaining == nil then
+    local used = window.used_percent
+    if used == nil then
         return "Unknown", false
     end
 
@@ -59,18 +59,18 @@ local function windowValue(account, window, online)
         return "Stale", false
     end
 
-    return tostring(math.floor(remaining)) .. "%", true
+    return tostring(math.floor(used)) .. "%", true
 end
 
 local function windowMeter(account, window, index, online, radius)
     local value, current = windowValue(account, window, online)
-    local color = current and quotaColor(window.remaining_percent) or "on_surface_variant"
+    local color = current and quotaColor(window.used_percent) or "on_surface_variant"
     local children = {}
 
     -- Never turn unknown or stale quota into an empty or full live meter.
     if current then
         children[#children + 1] = ui.progress({
-            progress = window.remaining_percent / 100,
+            progress = window.used_percent / 100,
             width = 26,
             height = 4,
             radius = radius,
@@ -94,7 +94,7 @@ local function relevantWindow(account, online)
     for _, window in ipairs(account.windows) do
         local _, current = windowValue(account, window, online)
         if current then
-            if selected == nil or window.remaining_percent < selected.remaining_percent then
+            if selected == nil or window.used_percent > selected.used_percent then
                 selected = window
             end
             local label = string.lower(window.label)
@@ -115,7 +115,7 @@ local function relevantWindow(account, online)
             end
         end
     end
-    if weekly ~= nil and weekly.remaining_percent <= 5 then
+    if weekly ~= nil and weekly.used_percent >= 95 then
         return weekly
     end
     return session or selected
@@ -178,8 +178,8 @@ local function accountTooltip(account, online, selected)
     for _, window in ipairs(account.windows) do
         local value = windowValue(account, window, online)
         local stale = value == "Stale"
-        if stale and window.remaining_percent ~= nil then
-            value = tostring(math.floor(window.remaining_percent)) .. "% · stale"
+        if stale and window.used_percent ~= nil then
+            value = tostring(math.floor(window.used_percent)) .. "% · stale"
         end
         local prefix = window == selected and "Bar · " or ""
         lines[#lines + 1] = prefix .. window.label .. ": " .. value

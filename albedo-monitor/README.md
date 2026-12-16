@@ -1,6 +1,6 @@
 # Albedo Monitor
 
-Shows working agents and remaining account quota from the local Albedo daemon.
+Shows working agents and used account quota from the local Albedo daemon.
 The panel lists active sessions, subagents, models, workspaces, account limits
 and reset countdowns. It targets Noctalia v5.6.0 (plugin API 56).
 
@@ -29,9 +29,9 @@ still works; automatic startup requires an updated helper.
 ## Indicator and panel
 
 - The bar shows a bare working-session count: muted at zero, primary when busy.
-- Each account gets one compact meter and **remaining** percentage, choosing the
-  fresh five-hour window unless the seven-day window has 5% or less remaining.
-  If the five-hour window is unavailable, the lowest fresh, healthy window is used.
+- Each account gets one compact meter and **used** percentage, choosing the
+  fresh five-hour window unless the seven-day window is 95% or more used.
+  If the five-hour window is unavailable, the most used fresh, healthy window is shown.
   Accounts with only old measurements show `Stale`. Accounts without usable quota
   are omitted from the bar, but remain in the tooltip and panel.
   Provider/account names and other windows stay in the tooltip and panel.

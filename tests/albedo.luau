@@ -1,6 +1,10 @@
 --!nonstrict
 
 local hostOs = os
+-- The helper reports the share left; the widget shows the share used.
+local function left(used)
+    return 100 - used
+end
 local now = 1760000000
 local os = {
     time = function(date)
@@ -172,13 +176,13 @@ local function sample()
                 windows = {
                     {
                         label = "Session",
-                        remaining_percent = 63,
+                        remaining_percent = left(63),
                         resets_at = "2026-10-17T12:00:00Z",
                         resets_at_epoch = now + 7200,
                         observed_at = hostOs.date("!%Y-%m-%dT%H:%M:%SZ", now),
                         stale = false,
                     },
-                    { label = "Weekly", remaining_percent = 0, stale = true },
+                    { label = "Weekly", remaining_percent = left(0), stale = true },
                 },
             },
             { provider = "claude", account = "two", error = "quota_unavailable", windows = {} },
@@ -327,11 +331,11 @@ request()
 reply(malformed)
 assert(#state.snapshot.sessions == 1 and state.snapshot.sessions[1].status == "unknown")
 local windows = state.snapshot.accounts[1].windows
-assert(windows[1].remaining_percent == nil and windows[2].remaining_percent == nil)
+assert(windows[1].used_percent == nil and windows[2].used_percent == nil)
 assert(
-    windows[3].remaining_percent == nil
-        and windows[4].remaining_percent == nil
-        and windows[5].remaining_percent == nil
+    windows[3].used_percent == nil
+        and windows[4].used_percent == nil
+        and windows[5].used_percent == nil
 )
 contains(lastPanel, "Unknown")
 
@@ -492,15 +496,15 @@ end
 request()
 reply(inventory)
 for index = 1, 6 do
-    contains(lastBar, tostring(index * 10) .. "%")
-    assert(not string.find(texts(lastBar), tostring(100 - index) .. "%", 1, true))
+    contains(lastBar, tostring(100 - index * 10) .. "%")
+    assert(not string.find(texts(lastBar), tostring(index) .. "%", 1, true))
     tooltipContains("public-" .. tostring(index))
 end
 local meters = collectNodes(lastBar, "progress")
 assert(#meters == 6, "Render one limiting window for each account")
-assert(meters[1].props.progress == 0.1 and meters[1].props.fill == "error")
-assert(meters[2].props.progress == 0.2 and meters[2].props.fill == "tertiary")
-assert(meters[4].props.progress == 0.4 and meters[4].props.fill == "primary")
+assert(meters[1].props.progress == 0.9 and meters[1].props.fill == "error")
+assert(meters[2].props.progress == 0.8 and meters[2].props.fill == "tertiary")
+assert(meters[4].props.progress == 0.6 and meters[4].props.fill == "primary")
 assert(meters[1].props.width == 26 and meters[1].props.height == 4)
 tooltipContains("Bar · Session:")
 tooltipContains("Weekly:")
@@ -509,21 +513,21 @@ tooltipContains("Snapshot:")
 
 local uncertain = sample()
 uncertain.accounts[1].windows = {
-    { label = "Empty", remaining_percent = 0, stale = false },
-    { label = "Full", remaining_percent = 100, stale = false },
+    { label = "Empty", remaining_percent = left(0), stale = false },
+    { label = "Full", remaining_percent = left(100), stale = false },
     { label = "Missing", stale = false },
-    { label = "Old", remaining_percent = 42, stale = true },
-    { label = "No freshness", remaining_percent = 55 },
-    { label = "Broken", remaining_percent = 56, stale = false, status = "provider_error" },
+    { label = "Old", remaining_percent = left(42), stale = true },
+    { label = "No freshness", remaining_percent = left(55) },
+    { label = "Broken", remaining_percent = left(56), stale = false, status = "provider_error" },
 }
 uncertain.accounts[2].windows = {
-    { label = "Rejected", remaining_percent = 57, stale = false },
+    { label = "Rejected", remaining_percent = left(57), stale = false },
 }
 uncertain.accounts_error = "accounts_truncated"
 request()
 reply(uncertain)
-contains(lastBar, "0%")
-assert(not string.find(texts(lastBar), "100%", 1, true))
+contains(lastBar, "100%")
+tooltipContains("Empty: 0%")
 tooltipContains("Full: 100%")
 tooltipContains("Missing: Unknown")
 tooltipContains("Old: 42% · stale")
@@ -614,20 +618,20 @@ end
 
 -- Usage states are not transport errors: depletion is a known zero balance.
 for _, case in ipairs({
-    { status = "warning", remaining = 9 },
-    { status = "exhausted", remaining = 0 },
+    { status = "warning", used = 91 },
+    { status = "exhausted", used = 100 },
 }) do
     local depleted = sample()
     depleted.accounts[1].windows[1].status = case.status
-    depleted.accounts[1].windows[1].remaining_percent = case.remaining
+    depleted.accounts[1].windows[1].remaining_percent = left(case.used)
     request()
     reply(depleted)
-    contains(lastBar, tostring(case.remaining) .. "%")
+    contains(lastBar, tostring(case.used) .. "%")
     local meters = collectNodes(lastBar, "progress")
-    assert(#meters == 1 and meters[1].props.progress == case.remaining / 100)
+    assert(#meters == 1 and meters[1].props.progress == case.used / 100)
     assert(meters[1].props.fill == "error")
-    contains(lastPanel, tostring(case.remaining) .. "%")
-    tooltipContains("Bar · Session: " .. tostring(case.remaining) .. "%")
+    contains(lastPanel, tostring(case.used) .. "%")
+    tooltipContains("Bar · Session: " .. tostring(case.used) .. "%")
 end
 
 -- Older helpers reject the new flag on stderr; retry without publishing false offline data.
@@ -708,9 +712,9 @@ assert(not string.find(texts(lastPanel), "Hidden", 1, true))
 
 local limiting = sample()
 limiting.accounts[1].windows = {
-    { label = "Session", remaining_percent = 80, stale = false },
-    { label = "Weekly", remaining_percent = 13, stale = false },
-    { label = "Expired", remaining_percent = 1, stale = false, resets_at_epoch = now - 1 },
+    { label = "Session", remaining_percent = left(80), stale = false },
+    { label = "Weekly", remaining_percent = left(13), stale = false },
+    { label = "Expired", remaining_percent = left(1), stale = false, resets_at_epoch = now - 1 },
 }
 request()
 reply(limiting)
@@ -727,36 +731,36 @@ for _, labels in ipairs({
     { "5h window", "7d window" },
 }) do
     for _, case in ipairs({
-        { weekly = 13, session = 80, expected = 80 },
-        { weekly = 5.01, session = 80, expected = 80 },
-        { weekly = 5, session = 80, expected = 5 },
-        { weekly = 4.99, session = 80, expected = 4.99 },
-        { weekly = 0, session = 80, expected = 0 },
-        { weekly = 4, session = 1, expected = 4 },
-        { weekly = 4, session = 80, weeklyStale = true, expected = 80 },
-        { weekly = 4, session = 80, weeklyStatus = "unavailable", expected = 80 },
-        { weekly = 4, session = 80, weeklyReset = now - 1, expected = 80 },
-        { weekly = 13, session = 80, sessionStale = true, expected = 13 },
+        { weekly = 87, session = 20, expected = 20 },
+        { weekly = 94.99, session = 20, expected = 20 },
+        { weekly = 95, session = 20, expected = 95 },
+        { weekly = 95.01, session = 20, expected = 95.01 },
+        { weekly = 100, session = 20, expected = 100 },
+        { weekly = 96, session = 99, expected = 96 },
+        { weekly = 96, session = 20, weeklyStale = true, expected = 20 },
+        { weekly = 96, session = 20, weeklyStatus = "unavailable", expected = 20 },
+        { weekly = 96, session = 20, weeklyReset = now - 1, expected = 20 },
+        { weekly = 87, session = 20, sessionStale = true, expected = 87 },
     }) do
         local priority = sample()
         priority.accounts[1].windows = {
             {
                 label = labels[2],
-                remaining_percent = case.weekly,
+                remaining_percent = left(case.weekly),
                 stale = case.weeklyStale or false,
                 status = case.weeklyStatus or "ok",
                 resets_at_epoch = case.weeklyReset,
             },
             {
                 label = labels[1],
-                remaining_percent = case.session,
+                remaining_percent = left(case.session),
                 stale = case.sessionStale or false,
             },
         }
         request()
         reply(priority)
         local progress = collectNodes(lastBar, "progress")
-        assert(#progress == 1 and progress[1].props.progress == case.expected / 100)
+        assert(#progress == 1 and math.abs(progress[1].props.progress - case.expected / 100) < 1e-9)
         local selected = case.expected == case.session and labels[1] or labels[2]
         tooltipContains("Bar · " .. selected .. ":")
     end
@@ -872,7 +876,7 @@ oldQuota.accounts[1].windows = {
 request()
 reply(oldQuota)
 contains(lastBar, "Stale")
-contains(lastPanel, "Last known 0% · stale")
+contains(lastPanel, "Last known 100% · stale")
 contains(lastPanel, "Quota checked 4d ago")
 contains(lastPanel, "Reset passed · awaiting provider update")
 assert(#collectNodes(lastPanel, "progress") == 0)
@@ -895,7 +899,12 @@ assert(#collectNodes(lastPanel, "progress") == 0)
 local aging = sample()
 aging.accounts = { aging.accounts[1] }
 aging.accounts[1].windows = {
-    { label = "Session", remaining_percent = 63, stale = false, observed_at_epoch = now - 1795 },
+    {
+        label = "Session",
+        remaining_percent = left(63),
+        stale = false,
+        observed_at_epoch = now - 1795,
+    },
 }
 request()
 reply(aging)
