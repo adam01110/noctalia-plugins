@@ -1,7 +1,7 @@
 id = "kenn/keybind-cheatsheet"
 name = "Keybind Cheatsheet"
-version = "0.3.6"
-plugin_api = 56
+version = "0.3.7"
+plugin_api = 63
 author = "kenn"
 license = "MIT"
 dependencies = ["hyprctl"]

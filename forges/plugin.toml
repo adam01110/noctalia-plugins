@@ -1,7 +1,7 @@
 id = "adam0/forges"
 name = "Forges"
-version = "0.8.1"
-plugin_api = 56
+version = "0.8.2"
+plugin_api = 63
 author = "Shangshui0302, Tangled contributors, Adam0"
 license = "MIT"
 icon = "git-branch"

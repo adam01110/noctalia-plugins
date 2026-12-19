@@ -32,6 +32,9 @@ local noctalia = {
     togglePanel = function(id)
         toggled = id
     end,
+    nowMs = function()
+        return 0
+    end,
     state = {
         get = function()
             return snapshot
@@ -65,7 +68,7 @@ local barWidget = setmetatable({}, {
 local function loadPanel()
     -- PANEL_SOURCE
     onOpen()
-    assert(command.op == "refresh_status", "Panel open must refresh cached account/settings")
+    assert(command.op == "panel-open", "Panel open must refresh cached account/settings")
 end
 loadPanel()
 
@@ -301,6 +304,7 @@ do
     local trafficEnabled = true
     local nmCommand = "nmcli -t -f NAME,TYPE,DEVICE,STATE connection show --active"
     local link = ""
+    local account = "'user'"
     local trafficReads = 0
     local now = 1000
     local os = {
@@ -308,6 +312,25 @@ do
             return now
         end,
     }
+    local function encode(value)
+        if type(value) ~= "table" then
+            return tostring(value)
+        end
+        local keys = {}
+        for k in pairs(value) do
+            table.insert(keys, tostring(k))
+        end
+        table.sort(keys)
+        local parts = {}
+        for _, k in ipairs(keys) do
+            local v = value[k]
+            if v == nil then
+                v = value[tonumber(k)]
+            end
+            table.insert(parts, k .. "=" .. encode(v))
+        end
+        return "{" .. table.concat(parts, ",") .. "}"
+    end
     local noctalia = {
         setUpdateInterval = function(ms)
             assert(ms == 1000)
@@ -333,6 +356,7 @@ do
             end
             return nil
         end,
+        runInTerminal = function() end,
         string = {
             trim = function(s)
                 return s:match("^%s*(.-)%s*$")
@@ -342,6 +366,7 @@ do
             decode = function()
                 return nil
             end,
+            encode = encode,
         },
         state = {
             set = function(_, value)
@@ -358,8 +383,9 @@ do
             return true
         end,
         runAsync = function(cmd, callback)
-            calls[cmd] = (calls[cmd] or 0) + 1
-            table.insert(pending, { cmd = cmd, callback = callback })
+            local key = if type(cmd) == "table" then "servers" else cmd
+            calls[key] = (calls[key] or 0) + 1
+            table.insert(pending, { cmd = key, callback = callback })
         end,
     }
     local function loadService()
@@ -375,11 +401,9 @@ do
             if job.cmd:find("nmcli", 1, true) then
                 out = link
             elseif job.cmd == "protonvpn info" then
-                out = "Account: 'user'"
+                out = "Account: " .. account
             elseif job.cmd == "protonvpn status" then
                 out = "Country: US\nServer: different-cli-server-label"
-            elseif job.cmd == "protonvpn config list" then
-                out = "Netshield: off"
             end
             job.callback({ exitCode = 0, stdout = out, stderr = "" })
         end
@@ -391,18 +415,19 @@ do
             drain()
         end
     end
+    local function n(cmd)
+        return calls[cmd] or 0
+    end
     loadService()
     drain()
-    assert(calls["protonvpn info"] == 1)
+    assert(n("protonvpn info") == 0 and n("servers") == 0, "Start-up must not run the Proton CLI")
     local initialPublications = publications
     tick(600)
     assert(
-        calls["protonvpn info"] == 1
-            and calls["protonvpn status"] == 1
-            and calls["protonvpn config list"] == 1,
+        n("protonvpn info") == 0 and n("protonvpn status") == 0 and n("protonvpn config list") == 0,
         "Ten disconnected minutes must not launch Proton queries"
     )
-    assert(calls[nmCommand] == 1, "Idle NetworkManager must not be polled")
+    assert(n(nmCommand) == 1, "Idle NetworkManager must not be polled")
     assert(
         publications == initialPublications,
         "Disconnected idle ticks must not republish unchanged state"
@@ -412,33 +437,45 @@ do
         networkEvent("unrelated wifi change")
     end
     tick(2)
-    assert(calls[nmCommand] == 2, "Network event bursts must coalesce")
-    assert(calls["protonvpn info"] == 1, "Unrelated changes must not launch Proton queries")
+    assert(n(nmCommand) == 2, "Network event bursts must coalesce")
+    assert(n("protonvpn info") == 0, "Unrelated changes must not launch Proton queries")
+
+    commandWatcher({ op = "panel-open", at = 1 })
+    drain()
+    assert(
+        n("protonvpn info") == 1 and n("protonvpn status") == 0 and n("servers") == 1,
+        "Opening the panel while disconnected must load the account and server list only"
+    )
+    assert(serviceState.signedIn, "Account info must mark the user signed in")
 
     link = "ProtonVPN US#1:wireguard:proton0:activated"
     networkEvent("VPN activated")
     tick(3)
     assert(
-        serviceState.connected and calls["protonvpn info"] == 2,
-        "External connections must refresh metadata promptly"
+        serviceState.connected and n("protonvpn status") == 1 and n("protonvpn info") == 1,
+        "External connections must refresh status promptly without a fresh account query"
     )
     assert(trafficReads > 0)
     local connectedPublications = publications
     tick(600)
     assert(
-        calls["protonvpn info"] == 2,
-        "Stable connected links must not launch periodic Proton queries"
+        n("protonvpn info") == 1 and n("protonvpn status") == 1,
+        "Stable connected links must not launch Proton queries before info is due"
     )
     assert(
         publications > connectedPublications and serviceState.traffic.rxRate > 0,
         "Connected traffic must still be published"
     )
+    tick(300)
+    assert(n("servers") == 2, "A connected VPN must refresh the server list every 15 minutes")
     networkEvent("resync")
     tick(2)
     assert(
-        calls["protonvpn info"] == 2,
+        n("protonvpn status") == 1,
         "Stable links must not refresh because CLI server labels differ"
     )
+    tick(1000)
+    assert(n("protonvpn info") == 2, "A connected VPN must re-check the account every 30 minutes")
     trafficEnabled = false
     local disabledReads = trafficReads
     tick(10)
@@ -447,30 +484,53 @@ do
     link = ""
     networkEvent("VPN disconnected")
     tick(3)
-    assert(not serviceState.connected and calls["protonvpn info"] == 3)
+    assert(
+        not serviceState.connected and n("protonvpn status") == 2,
+        "A disconnect must refresh status"
+    )
     local reads = trafficReads
     tick(10)
     assert(trafficReads == reads, "Traffic reads must stop after disconnect")
 
-    local before = calls["protonvpn info"]
+    local before = n("protonvpn info")
     commandWatcher({ op = "refresh" })
     commandWatcher({ op = "refresh" })
-    assert(calls["protonvpn info"] == before + 1, "In-flight refreshes must not overlap")
+    assert(n("protonvpn info") == before + 1, "In-flight refreshes must not overlap")
     drain()
     tick(1)
-    assert(
-        calls["protonvpn info"] == before + 2,
-        "Refresh during an in-flight poll must not be lost"
-    )
+    assert(n("protonvpn info") == before + 2, "Refresh during an in-flight poll must not be lost")
+
+    link = "ProtonVPN NL#2:wireguard:proton0:activated"
+    local statusBefore = n("protonvpn status")
     commandWatcher({ op = "connect", target = "fastest" })
     drain()
-    assert(calls["protonvpn info"] == before + 3, "Actions must refresh metadata")
-    tick(600)
-    assert(calls["protonvpn info"] == before + 3, "Actions must not restart periodic polling")
-    commandWatcher({ op = "refresh_status" })
+    assert(
+        n("protonvpn status") == statusBefore + 1,
+        "A new link after connect must refresh status"
+    )
+    link = ""
+    commandWatcher({ op = "disconnect" })
     drain()
-    assert(calls["protonvpn info"] == before + 4, "Panel open must refresh metadata")
+
+    account = "None"
+    commandWatcher({ op = "signout" })
+    drain()
+    assert(not serviceState.signedIn, "Sign-out must clear the account")
+    local signedOutInfo = n("protonvpn info")
+    tick(600)
+    assert(n("protonvpn info") == signedOutInfo, "Signed-out idle time must not poll the CLI")
+    commandWatcher({ op = "signin", username = "user" })
+    tick(5)
+    account = "'user'"
+    tick(30)
+    assert(
+        n("protonvpn info") >= signedOutInfo + 1 and serviceState.signedIn,
+        "A terminal sign-in must be noticed"
+    )
+    local signedInInfo = n("protonvpn info")
+    tick(600)
+    assert(n("protonvpn info") == signedInInfo, "The sign-in watch must stop once signed in")
     print(
-        "NoctaProton service: zero idle command launches over 20 simulated minutes, network events, live traffic, panel/actions and coalescing passed"
+        "NoctaProton service: zero idle command launches, network events, live traffic, panel/actions, sign-in watch and coalescing passed"
     )
 end

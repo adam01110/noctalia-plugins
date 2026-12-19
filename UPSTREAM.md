@@ -1,23 +1,24 @@
 # Compatibility and upstream review
 
-These forks target Noctalia **v5.6.0**, plugin API **56**, the newest level
-that release supports. All manifests require API 56; older shells must use an
+These forks target Noctalia **v5.8.0**, plugin API **63**, the newest level
+that release supports. All manifests require API 63; older shells must use an
 earlier repository revision. API levels are cumulative minimum requirements.
 API 43 retired the `surface_variant` and `outline` palette roles; these
 plugins use `surface_container` and `outline_variant` instead (the
 `on_surface_variant` role and the `outline` button variant are unchanged).
-No other level from 35 to 56 requires a source migration.
+No other level from 35 to 63 requires a source migration; API 57's key-repeat
+`onKey` behaviour affects only panels with `capture_keys`, which none of these use.
 
 References:
 
 - [API compatibility table](https://docs.noctalia.dev/noctalia/plugins/development/plugin-api/)
-- [Noctalia v5.6.0](https://github.com/noctalia-dev/noctalia/releases/tag/v5.6.0)
-- [Reviewed community snapshot](https://github.com/noctalia-dev/community-plugins/tree/a5b98ae3d269b93303673b447b612db85b74cc74)
-- [Reviewed official snapshot](https://github.com/noctalia-dev/official-plugins/tree/4d299c298adda811d188f34f139eb0aa722a4614)
+- [Noctalia v5.8.0](https://github.com/noctalia-dev/noctalia/releases/tag/v5.8.0)
+- [Reviewed community snapshot](https://github.com/noctalia-dev/community-plugins/tree/2aa247e8fcfee57e520048e02eca3e33dfebfe67)
+- [Reviewed official snapshot](https://github.com/noctalia-dev/official-plugins/tree/21e572e96396b032b1c493f3686e5c68672d4f83)
 
 ## Custom plugin
 
-**Albedo Monitor** (`adam0/albedo-monitor`) is an original API-56 plugin inspired
+**Albedo Monitor** (`adam0/albedo-monitor`) is an original API-63 plugin inspired
 by Bloom’s session and usage indicator. It uses an albedo-suite helper and the
 Albedo daemon, not Bloom’s code or Claude Code hooks. The shell owns the outer
 popup outline; the panel defaults to floating placement so that outline is
@@ -30,7 +31,7 @@ scaling.
 
 - **Forges:** adapted Shangshui0302's GitHub Kanban 0.2.6 from
   [`63150dc53560297140164083b4d14d4aaaf59bc8`](https://github.com/noctalia-dev/community-plugins/tree/63150dc53560297140164083b4d14d4aaaf59bc8/github-kanban)
-  as `adam0/forges`, targeting API 56 rather than upstream API 43. Tangled via
+  as `adam0/forges`, targeting API 63 rather than upstream API 43. Tangled via
   `tg` is the startup default, with a session provider switch and shared
   repository/PR/issue lists, plus native monthly activity. GitHub also has a
   paged read/all/unread inbox. Per-provider/resource caches avoid unrelated
@@ -72,6 +73,15 @@ scaling.
   card outlines use `shell.panel.borders`, `border_width`, and `border_color`.
   Buttons use native surface styling rather than transparent outlined variants.
   Already includes upstream 1.0.2's Proton-only WireGuard detection.
+  Synchronized upstream 1.0.3: `servers.py` reads Proton's `ExitLocation`
+  coordinates, the server cache is refreshed when older than 15 minutes,
+  country loads use the best city, settings come from `settings.json`, `info`
+  and `status` run separately, unchanged state is not republished, the panel
+  sends `panel-open`, and right-clicking the shortcut opens the panel. The local
+  NetworkManager event monitor replaces upstream's sysfs tunnel polling, so
+  there is no `refresh_interval` setting; while connected, `info` runs every 30
+  minutes, and after a terminal sign-in starts it is checked every 30 seconds
+  for up to 10 minutes.
 - **World Clock:** imported official 1.2.1 from
   [`e1eac19947d4dbb7adb5a22c1de41ec348c4ca3d`](https://github.com/noctalia-dev/official-plugins/tree/e1eac19947d4dbb7adb5a22c1de41ec348c4ca3d/world_clock)
   as 1.2.2, then synchronized official 1.3.0's plan mode (day/half-hour

@@ -1,7 +1,7 @@
 id = "adam0/surge"
 name = "Surge"
-version = "0.3.1"
-plugin_api = 56
+version = "0.3.2"
+plugin_api = 63
 author = "adam0"
 license = "MIT"
 icon = "download"

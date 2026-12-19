@@ -4,8 +4,8 @@
 
 id = "adam0/udiskie"
 name = "Udiskie Manager"
-version = "0.1.4"
-plugin_api = 56
+version = "0.1.5"
+plugin_api = 63
 author = "aristides"
 license = "MIT"
 dependencies = ["udiskie", "udisks2", "xdg-open"]
