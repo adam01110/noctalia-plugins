@@ -10,7 +10,8 @@ local function render()
         glyph = "device-desktop"
     end
     local children = {
-        ui.glyph({ name = glyph, size = 15, color = active and "primary" or "on_surface_variant" }),
+        -- Idle: no colour, so the glyph inherits the bar's icon colour like built-in widgets.
+        ui.glyph({ name = glyph, size = 15, color = active and "primary" or nil }),
     }
     -- Match Albedo Monitor's 12px bar text; the count shows only while active.
     if pending ~= nil then

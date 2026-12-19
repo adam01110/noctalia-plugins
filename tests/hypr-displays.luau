@@ -484,6 +484,9 @@ noctalia.state.set("displays", state.displays)
 assert(find(bar, function(node)
     return node.kind == "label"
 end) == nil and tooltip == "Displays")
+assert(find(bar, function(node)
+    return node.kind == "glyph"
+end).props.color == nil, "Idle glyph inherits the bar icon colour")
 onClick()
 assert(toggled == "adam0/hypr-displays:panel")
 print("Hyprland Displays: bar widget passed")
