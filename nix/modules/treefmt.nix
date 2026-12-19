@@ -56,6 +56,18 @@
         ];
       };
 
+      settings.formatter.hypr-displays-luau = {
+        command = "${pkgs.stylua}/bin/stylua";
+        options = ["--config-path" "${../../hypr-displays/.stylua.toml}"];
+        includes = [
+          # keep-sorted start
+          "hypr-displays/*.luau"
+          "hypr-displays/lib/*.luau"
+          "tests/hypr-displays.luau"
+          # keep-sorted end
+        ];
+      };
+
       settings.formatter.noctaproton-luau = {
         command = "${pkgs.stylua}/bin/stylua";
         options = ["--config-path" "${../../noctaproton-vpn/.stylua.toml}"];

@@ -27,6 +27,16 @@ use native default surfaces, matching Color Picker. Secondary and bar text use
 a 12px base; section and card headings use 14px, before native accessibility
 scaling.
 
+**Hyprland Displays** (`adam0/hypr-displays`) is an original API-63 plugin. Its
+per-output cards and keep/revert countdown follow the Displays page of
+michael-retunzew's Hyprland Settings 1.0.1 (MIT), and its mirroring follows
+profidev's Hypr-Screen-Mirror 0.1.0 (MIT), both in the
+[reviewed community snapshot](https://github.com/noctalia-dev/community-plugins).
+No code is copied: it applies runtime `hl.monitor` rules through
+`hyprctl eval` instead of writing config files, and uses
+`noctalia.compositor.subscribe` rather than `socat`. Cards use the shell's
+radius scale and panel border settings like the other custom plugins.
+
 ## Fork changes
 
 - **Forges:** adapted Shangshui0302's GitHub Kanban 0.2.6 from

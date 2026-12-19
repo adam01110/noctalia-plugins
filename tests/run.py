@@ -12,7 +12,7 @@ import tomllib
 ROOT = Path(__file__).resolve().parents[1]
 
 # Noctalia draws shell.panel borders only for floating panel surfaces.
-for plugin in ("albedo-monitor", "noctaproton-vpn", "forges", "surge"):
+for plugin in ("albedo-monitor", "noctaproton-vpn", "forges", "surge", "hypr-displays"):
     manifest = tomllib.loads((ROOT / plugin / "plugin.toml").read_text())
     if plugin == "forges":
         settings = {item["key"]: item for item in manifest["setting"]}
@@ -152,6 +152,23 @@ with tempfile.TemporaryDirectory(prefix="noctalia-plugin-tests-") as directory:
     world_clock_test.write_text(source)
     result = subprocess.run(
         [sys.argv[1] if len(sys.argv) > 1 else "luau", str(world_clock_test)], check=False
+    )
+    if result.returncode:
+        sys.exit(result.returncode)
+    displays_test = Path(directory) / "hypr-displays.luau"
+    source = (ROOT / "tests/hypr-displays.luau").read_text()
+    for marker, filename in (
+        ("DISPLAYS_SOURCE", "lib/displays.luau"),
+        ("SERVICE_SOURCE", "service.luau"),
+        ("PANEL_SOURCE", "panel.luau"),
+        ("STATUS_SOURCE", "status.luau"),
+    ):
+        content = (ROOT / "hypr-displays" / filename).read_text()
+        content = content.replace('local Displays = require("./lib/displays.luau")\n', "")
+        source = source.replace("-- " + marker, content)
+    displays_test.write_text(source)
+    result = subprocess.run(
+        [sys.argv[1] if len(sys.argv) > 1 else "luau", str(displays_test)], check=False
     )
     if result.returncode:
         sys.exit(result.returncode)

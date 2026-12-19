@@ -1,0 +1,6 @@
+{
+	"settings.confirm_seconds.label": "Confirmation time",
+	"settings.confirm_seconds.description": "Seconds before an applied display change reverts unless kept. 0 applies changes without asking.",
+	"settings.glyph.label": "Icon",
+	"settings.glyph.description": "Bar icon that opens the displays panel."
+}

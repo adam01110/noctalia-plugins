@@ -18,8 +18,8 @@ by my system configuration.
 
 <!-- rumdl-enable MD033 MD041 -->
 
-This collection contains community Noctalia plugin forks and custom Albedo
-and Surge monitors.
+This collection contains community Noctalia plugin forks, custom Albedo
+and Surge monitors, and a Hyprland display manager.
 
 ## Plugins
 
@@ -27,6 +27,7 @@ and Surge monitors.
 | --- | --- | --- |
 | [Albedo Monitor](./albedo-monitor) | `adam0/albedo-monitor` | Custom plugin, inspired by [Bloom](https://noctalia.dev/plugins/community/bloom) |
 | [Forges](./forges/SETUP.md) | `adam0/forges` | Tangled/GitHub redesign of [GitHub Kanban](https://github.com/noctalia-dev/community-plugins/tree/main/github-kanban) |
+| [Hyprland Displays](./hypr-displays) | `adam0/hypr-displays` | Custom plugin, modelled on [Hyprland Settings](https://github.com/noctalia-dev/community-plugins/tree/main/hyprland-settings) and [Hypr-Screen-Mirror](https://github.com/noctalia-dev/community-plugins/tree/main/hypr-screen-mirror) |
 | [Keybind Cheatsheet](./keybind-cheatsheet) | `kenn/keybind-cheatsheet` | [Community plugin](https://github.com/noctalia-dev/community-plugins/tree/main/keybind-cheatsheet) |
 | [Nix Monitor](./nix-monitor) | `avivbintangaringga/nix-monitor` | [community plugin](https://github.com/noctalia-dev/community-plugins/tree/main/nix-monitor) |
 | [NoctaProton VPN](./noctaproton-vpn) | `adam0/noctaproton-vpn` | [Community plugin](https://github.com/noctalia-dev/community-plugins/tree/main/noctaproton-vpn) |
@@ -76,6 +77,7 @@ external tools are:
 | --- | --- |
 | Albedo Monitor | `albedo-monitor` from albedo-suite, `timeout` |
 | Forges | `tg`, `gh`, `xdg-open` |
+| Hyprland Displays | `hyprctl` (Hyprland 0.56+ Lua config) |
 | Keybind Cheatsheet | `hyprctl` |
 | Nix Monitor | `nix`, `nix-store`, `nixos-rebuild`, plus standard shell utilities |
 | Surge | `surge` v0.12.2 or later, `timeout` |

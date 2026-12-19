@@ -1,0 +1,45 @@
+id = "adam0/hypr-displays"
+name = "Hyprland Displays"
+version = "0.1.0"
+plugin_api = 63
+author = "adam0"
+license = "MIT"
+icon = "device-desktop"
+description = "Change Hyprland outputs on the fly: mode, scale, rotation, position, mirroring. Reverts unless kept."
+tags = ["bar", "hyprland", "panel", "service", "system", "utility"]
+dependencies = ["hyprctl"]
+
+[[setting]]
+key = "confirm_seconds"
+type = "int"
+label_key = "settings.confirm_seconds.label"
+description_key = "settings.confirm_seconds.description"
+default = 15
+min = 0
+max = 120
+
+[[service]]
+id = "service"
+entry = "service.luau"
+
+[[widget]]
+id = "status"
+entry = "status.luau"
+
+[[widget.setting]]
+key = "glyph"
+type = "glyph"
+label_key = "settings.glyph.label"
+description_key = "settings.glyph.description"
+default = "device-desktop"
+
+[[panel]]
+id = "panel"
+entry = "panel.luau"
+width = 560
+height = "content"
+max_height = 900
+placement = "floating"
+position = "auto"
+open_near_click = true
+dismiss_on_outside_click = true
