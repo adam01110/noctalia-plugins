@@ -14,6 +14,7 @@ Both requests ask for external port 0 with a 60 second lifetime, the values
 Proton's guide uses, so the gateway hands back the port it already assigned
 to this session. Nothing is sent anywhere but the gateway inside the tunnel.
 """
+
 import json
 import socket
 import struct
@@ -38,12 +39,14 @@ def mapping(proto):
                 sock.connect((GATEWAY, PORT))
                 sock.send(request)
                 data = sock.recv(64)
-        except (OSError, socket.timeout):
+        except (TimeoutError, OSError):
             timeout *= 2
             continue
         if len(data) < 16:
             return None
-        version, opcode, result, _epoch, _internal, external, _life = struct.unpack("!BBHIHHI", data[:16])
+        version, opcode, result, _epoch, _internal, external, _life = struct.unpack(
+            "!BBHIHHI", data[:16]
+        )
         if version != 0 or opcode != 128 + proto or result != 0:
             return None
         return external

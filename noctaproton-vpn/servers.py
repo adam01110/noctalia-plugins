@@ -19,6 +19,7 @@ Usage: servers.py <COUNTRY_CODE> [limit]   one country's cities, best-first
        servers.py --locate <SERVER_NAME>    one server's city and coordinates
 Prints compact JSON, or [] / {} when the cache is missing.
 """
+
 import json
 import os
 import sys
@@ -26,8 +27,10 @@ import sys
 try:
     from proton.vpn.session.servers.country_codes import get_country_name_by_code
 except ImportError:
+
     def get_country_name_by_code(code):
         return code
+
 
 # Proton's feature bitmask, from proton.vpn.session.servers.enums.
 SECURE_CORE = 1
@@ -163,7 +166,11 @@ def locate(data, name):
             "p2p": bool(features & P2P),
         }
         entry_code = (s.get("EntryCountry") or "").upper()
-        if (s.get("Features") or 0) & SECURE_CORE and entry_code and entry_code != place["code"]:
+        if (
+            (s.get("Features") or 0) & SECURE_CORE
+            and entry_code
+            and entry_code != place["code"]
+        ):
             entry = country_place(data, entry_code)
             if entry:
                 place["entry"] = entry
@@ -181,7 +188,11 @@ def main():
         return
     if sys.argv[1] == "--locate":
         name = sys.argv[2] if len(sys.argv) > 2 else ""
-        print(json.dumps(locate(data, name) if (data and name) else {}, separators=(",", ":")))
+        print(
+            json.dumps(
+                locate(data, name) if (data and name) else {}, separators=(",", ":")
+            )
+        )
         return
     if data is None:
         print("[]")
@@ -229,14 +240,19 @@ def main():
         entry["count"] += 1
         # Score is Proton's own "fastest" metric (lower is better) and is what
         # the CLI sorts on; load breaks ties.
-        if (score, load) < (entry["score"], entry["load"] if entry["load"] is not None else 999):
-            entry.update({
-                "name": s.get("Name") or "",
-                "load": s.get("Load"),
-                "tier": s.get("Tier"),
-                "score": score,
-                "tags": labels(features),
-            })
+        if (score, load) < (
+            entry["score"],
+            entry["load"] if entry["load"] is not None else 999,
+        ):
+            entry.update(
+                {
+                    "name": s.get("Name") or "",
+                    "load": s.get("Load"),
+                    "tier": s.get("Tier"),
+                    "score": score,
+                    "tags": labels(features),
+                }
+            )
 
     rows = sorted(cities.values(), key=lambda r: r["score"])
     print(json.dumps(rows[:limit], separators=(",", ":")))

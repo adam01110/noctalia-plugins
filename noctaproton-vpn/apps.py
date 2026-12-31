@@ -27,6 +27,7 @@ Two kinds of entry are deliberately dropped:
 Usage: apps.py            every candidate app, JSON, sorted by name
 Prints [{"value": <path>, "label": <name>, "description": <path>}, ...].
 """
+
 import json
 import os
 import shlex
@@ -34,13 +35,36 @@ import stat
 import sys
 
 # Exec lines carry these placeholders for files and URLs; none survive here.
-FIELD_CODES = {"%f", "%F", "%u", "%U", "%d", "%D", "%n", "%N",
-               "%i", "%c", "%k", "%v", "%m"}
+FIELD_CODES = {
+    "%f",
+    "%F",
+    "%u",
+    "%U",
+    "%d",
+    "%D",
+    "%n",
+    "%N",
+    "%i",
+    "%c",
+    "%k",
+    "%v",
+    "%m",
+}
 
 # Runners whose path says nothing about which app is being launched.
 SANDBOX_RUNNERS = {"flatpak", "snap", "flatpak-spawn"}
-SHELLS = {"sh", "bash", "zsh", "fish", "dash", "ksh", "tcsh", "env",
-          "gtk-launch", "xdg-open"}
+SHELLS = {
+    "sh",
+    "bash",
+    "zsh",
+    "fish",
+    "dash",
+    "ksh",
+    "tcsh",
+    "env",
+    "gtk-launch",
+    "xdg-open",
+}
 DISPATCHERS = {"hyprctl", "uwsm", "xdg-terminal-exec", "dbus-launch"}
 DISPATCHER_PREFIXES = ("omarchy-launch-", "omarchy-webapp-handler-")
 
@@ -99,8 +123,10 @@ def program_of(exec_line):
         return None
     parts = [p for p in parts if p not in FIELD_CODES]
     # Strip leading VAR=value assignments and an `env` wrapper around them.
-    while parts and (("=" in parts[0] and not parts[0].startswith("/"))
-                     or os.path.basename(parts[0]) == "env"):
+    while parts and (
+        ("=" in parts[0] and not parts[0].startswith("/"))
+        or os.path.basename(parts[0]) == "env"
+    ):
         parts.pop(0)
     if not parts:
         return None
@@ -171,8 +197,10 @@ def collect():
 
 def main():
     by_path = collect()
-    apps = [{"value": path, "label": name, "description": path}
-            for path, name in by_path.items()]
+    apps = [
+        {"value": path, "label": name, "description": path}
+        for path, name in by_path.items()
+    ]
     apps.sort(key=lambda a: (a["label"].lower(), a["value"]))
     json.dump(apps, sys.stdout, separators=(",", ":"))
 

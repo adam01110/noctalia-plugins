@@ -21,12 +21,19 @@
         yamllint.enable = true;
         # keep-sorted end
 
-        # keep-sorted start
+        # keep-sorted start block=yes
         biome.enable = true;
         keep-sorted.enable = true;
+        ruff-check.enable = true;
+        ruff-format.enable = true;
         rumdl-format.enable = true;
+        shellcheck = {
+          enable = true;
+          severity = "style";
+        };
+        shfmt.enable = true;
         stylua.enable = true;
-        taplo.enable = true;
+        tombi.enable = true;
         # keep-sorted end
       };
 
